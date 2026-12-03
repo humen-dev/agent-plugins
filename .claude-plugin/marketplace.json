@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "humen-dev",
-  "description": "Full-stack Claude Code plugins: backend (Django), frontend and spec-driven development.",
+  "description": "Claude Code plugins: original spec-driven development, codebase onboarding and research tools, plus curated Django backend plugins from vintasoftware/django-ai-plugins (MIT).",
   "owner": {
     "name": "humen-dev"
   },

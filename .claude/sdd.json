@@ -1,5 +1,9 @@
 {
   "specsDir": "docs/specs/",
   "plansDir": "docs/plans/",
+  "modules": [
+    { "name": "root", "path": ".", "specsDir": null },
+    { "name": "site", "path": "site", "specsDir": null }
+  ],
   "checkCommand": "node scripts/validate-marketplace.mjs && node --test 'plugins/**/*.test.mjs' && npm --prefix site run check"
 }
