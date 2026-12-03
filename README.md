@@ -1,11 +1,40 @@
 # humen-dev agent plugins
 
 A [Claude Code plugin marketplace](https://code.claude.com/docs/en/plugins/create-marketplace)
-for full-stack development. It currently ships Django backend plugins, codebase
-onboarding, the spec-driven development workflow and research tools; frontend
-plugins are planned.
+with original workflow plugins (spec-driven development, codebase onboarding,
+research) and a curated set of Django backend plugins copied from upstream with
+attribution.
 
 Browse the catalog at <https://humen-dev.github.io/agent-plugins/>.
+
+## Highlights
+
+- **Spec-driven workflow** ([`spec-driven`](plugins/spec-driven/)): four
+  agents take a feature from behaviour spec to verified code —
+  `spec-creator` → `planner` → `implementer` → `plan-verifier`. Write scopes
+  are enforced by `PreToolUse` hooks, not by prompt alone: the spec-creator
+  may write only Markdown in the spec folders, the planner only Markdown in
+  the plans folder, and the implementer and plan-verifier may run only
+  read-only git and the project's configured check command.
+- **Searchable catalog site** ([`site/`](site/)): a static site generated
+  from the marketplace and plugin files, with full-text search, plugin and
+  artifact pages and an install-command builder, deployed to GitHub Pages on
+  merges to `main`.
+- **CI validation** ([`scripts/`](scripts/)): a structural marketplace linter
+  (catalog shape, names, sources) and a version-bump check that fails a PR
+  when a changed plugin keeps its old `version`; plus the plugins' own hook
+  tests and `claude plugin validate --strict`.
+
+```mermaid
+flowchart LR
+  req([Feature request]) --> sc["spec-creator<br/>/spec-driven:specify"]
+  sc -->|"spec (you approve)"| pl["planner<br/>/spec-driven:plan"]
+  pl -->|"plan (you approve)"| im["implementer × N, wave by wave<br/>/spec-driven:implement"]
+  im --> pv["plan-verifier<br/>/spec-driven:verify"]
+  pv -->|PASS / FAIL / INCOMPLETE| out([Verdict with evidence])
+  wg{{write-guard hook}} -.-> sc & pl
+  bg{{bash-guard hook}} -.-> im & pv
+```
 
 ## Install
 
@@ -45,16 +74,29 @@ update, run `/reload-plugins` (or restart) to load the new version.
 
 ## Plugins
 
+### Original
+
 | Plugin | Kind | What it adds |
 |--------|------|--------------|
-| [`django-expert`](plugins/django-expert/) | skill | Django backend guidance: models and ORM, views and URLs, DRF, testing, performance, security, deployment |
-| [`django-celery-expert`](plugins/django-celery-expert/) | skill | Celery with Django: task design, worker configuration, retries and error handling, Celery Beat, monitoring, production deployment |
-| [`cdrf-expert`](plugins/cdrf-expert/) | skill | DRF class-based views via [Classy DRF](https://www.cdrf.co): choosing the right generic view or viewset, MRO, which method to override |
-| [`django-safe-migration`](plugins/django-safe-migration/) | skill | Write, review and rewrite Django migrations for PostgreSQL with zero downtime |
-| [`django-reviewer`](plugins/django-reviewer/) | agent | Read-only Django/Python code reviewer agent |
+| [`spec-driven`](plugins/spec-driven/) | agent, skill | Spec-driven development workflow: the `spec-creator` behaviour-spec agent (EARS requirements, module interactions, untrusted-input rules; `/spec-driven:specify`), the `planner` implementation-plan agent (contracts, waves, skills, checks; `/spec-driven:plan`), the `implementer` agent run wave by wave on an approved plan (`/spec-driven:implement`) and the read-only `plan-verifier` agent (`/spec-driven:verify`); write scopes are hook-enforced |
 | [`codebase-onboarding`](plugins/codebase-onboarding/) | skill | Onboarding report for an unfamiliar repository: stack, architecture, setup, conventions, CI/CD, deployment |
-| [`spec-driven`](plugins/spec-driven/) | agent, skill | Spec-driven development workflow. Available now: the `spec-creator` behaviour-spec agent (EARS requirements, module interactions, untrusted-input rules; run with `/spec-driven:specify`) and the `planner` implementation-plan agent (contracts, waves, skills, checks; run with `/spec-driven:plan`), each writing only its own Markdown (hook-enforced); the `implementer` agent, run wave by wave on an approved plan with `/spec-driven:implement` (Bash limited to read-only git and the project's `checkCommand`); and the read-only `plan-verifier` agent, run by `/spec-driven:implement` at the end and by hand with `/spec-driven:verify` |
 | [`research-tools`](plugins/research-tools/) | agent | Read-only researcher agent for repository and web questions: structured report with evidence and explicit gaps |
+
+### Curated
+
+Copied from an upstream project; each links its `THIRD_PARTY_NOTICES.md` with
+the upstream path, source commit, local changes and licence text.
+
+| Plugin | Kind | What it adds | Upstream | Local changes |
+|--------|------|--------------|----------|---------------|
+| [`django-expert`](plugins/django-expert/) | skill | Django backend guidance: models and ORM, views and URLs, DRF, testing, performance, security, deployment | [vintasoftware/django-ai-plugins](https://github.com/vintasoftware/django-ai-plugins) | [none](plugins/django-expert/THIRD_PARTY_NOTICES.md) |
+| [`django-celery-expert`](plugins/django-celery-expert/) | skill | Celery with Django: task design, worker configuration, retries and error handling, Celery Beat, monitoring, production deployment | [vintasoftware/django-ai-plugins](https://github.com/vintasoftware/django-ai-plugins) | [none](plugins/django-celery-expert/THIRD_PARTY_NOTICES.md) |
+| [`cdrf-expert`](plugins/cdrf-expert/) | skill | DRF class-based views via [Classy DRF](https://www.cdrf.co): choosing the right generic view or viewset, MRO, which method to override | [vintasoftware/django-ai-plugins](https://github.com/vintasoftware/django-ai-plugins) | [none](plugins/cdrf-expert/THIRD_PARTY_NOTICES.md) |
+| [`django-safe-migration`](plugins/django-safe-migration/) | skill | Write, review and rewrite Django migrations for PostgreSQL with zero downtime | [vintasoftware/django-ai-plugins](https://github.com/vintasoftware/django-ai-plugins) | [none](plugins/django-safe-migration/THIRD_PARTY_NOTICES.md) |
+| [`django-reviewer`](plugins/django-reviewer/) | agent | Read-only Django/Python code reviewer agent | [vintasoftware/django-ai-plugins](https://github.com/vintasoftware/django-ai-plugins) | [modified](plugins/django-reviewer/THIRD_PARTY_NOTICES.md) — made read-only, preloads the Django skills |
+
+"None" means the skill files are byte-identical to upstream at the source
+commit; the plugin manifest and README were written for this marketplace.
 
 ## Repository layout
 
@@ -66,7 +108,7 @@ plugins/<name>/                   one folder per plugin
   agents/<agent>.md               subagent
   README.md                       what the plugin adds and how to use it
   THIRD_PARTY_NOTICES.md          attribution and license, for copied plugins
-docs/                             plugin guidelines, security policy, releases
+docs/                             plugin guidelines, security policy, releases, specs, plans
 scripts/                          structural linter and version-bump check (CI)
 site/                             catalog website: generator and app, deployed to GitHub Pages
 CONTRIBUTING.md                   how to add or change a plugin
@@ -94,15 +136,16 @@ the same PR as the change** (SemVer):
 - MINOR — new component or option.
 - PATCH — fixes and wording.
 
-## License and credits
+## License
 
-The Django plugins are copied from
-[vintasoftware/django-ai-plugins](https://github.com/vintasoftware/django-ai-plugins)
-under the MIT License. Each plugin ships its own `THIRD_PARTY_NOTICES.md` with
-the upstream path, source commit, local changes and the licence text:
+Original work in this repository — everything outside the curated plugin
+folders — is released under the [MIT License](LICENSE).
 
-- [django-expert](plugins/django-expert/THIRD_PARTY_NOTICES.md)
-- [django-celery-expert](plugins/django-celery-expert/THIRD_PARTY_NOTICES.md)
-- [cdrf-expert](plugins/cdrf-expert/THIRD_PARTY_NOTICES.md)
-- [django-safe-migration](plugins/django-safe-migration/THIRD_PARTY_NOTICES.md)
-- [django-reviewer](plugins/django-reviewer/THIRD_PARTY_NOTICES.md)
+Curated plugins keep their upstream licence: see the `THIRD_PARTY_NOTICES.md`
+in each plugin folder.
+
+## Credits
+
+- [vintasoftware/django-ai-plugins](https://github.com/vintasoftware/django-ai-plugins)
+  (MIT, © Vinta Software) — source of `django-expert`, `django-celery-expert`,
+  `cdrf-expert`, `django-safe-migration` and `django-reviewer`.

@@ -14,7 +14,8 @@ changing one.
 2. Append an entry to `plugins[]` in `.claude-plugin/marketplace.json` with the
    **same** `name` and `"source": "./plugins/<plugin-name>"`. Do not put
    `version` in the entry.
-3. Add a row to the plugin table in the root [README.md](README.md).
+3. Add a row to the *Original* or *Curated* plugin table in the root
+   [README.md](README.md) (curated rows name the upstream and local changes).
 4. Run the [checks](#checks) and try the plugin locally.
 5. Open a PR; the template has the full checklist.
 
