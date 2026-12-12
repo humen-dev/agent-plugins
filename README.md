@@ -82,6 +82,7 @@ update, run `/reload-plugins` (or restart) to load the new version.
 | [`codebase-onboarding`](plugins/codebase-onboarding/) | skill | Onboarding report for an unfamiliar repository: stack, architecture, setup, conventions, CI/CD, deployment |
 | [`research-tools`](plugins/research-tools/) | agent | Read-only researcher agent for repository and web questions: structured report with evidence and explicit gaps |
 | [`workflow-retro`](plugins/workflow-retro/) | skill | Manual retrospective for a finished multi-agent run (`/workflow-retro:workflow-retro`): tokens, cache hit, errors, rework, parallelism and cost per agent from the session journals, a trend ledger, and recommendations applied only after you pick them |
+| [`agent-context`](plugins/agent-context/) | skill | Manual CLAUDE.md generator (`/agent-context:init`): a minimal root file plus one per real module, ≤100-line maps built from the code, README and CI with verified commands, plus `INSIGHTS.md`, `docs/` and `specs/` scaffolding |
 
 ### Curated
 
