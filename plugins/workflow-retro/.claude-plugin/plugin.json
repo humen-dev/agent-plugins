@@ -1,0 +1,19 @@
+{
+  "name": "workflow-retro",
+  "version": "1.0.0",
+  "description": "Manual retrospective for a finished multi-agent Claude Code run (/workflow-retro:workflow-retro): measures tokens, cache hit, tool errors, rework, parallelism, human wait and cost per agent, nested agents included, from the session journals with a read-only Node script; compares the run with earlier runs of the same kind in a Markdown ledger; and proposes changes to agent definitions, briefs, skills or INSIGHTS.md that are applied only after you pick them.",
+  "author": {
+    "name": "humen-dev"
+  },
+  "repository": "https://github.com/humen-dev/agent-plugins",
+  "license": "MIT",
+  "keywords": [
+    "retro",
+    "retrospective",
+    "multi-agent",
+    "subagents",
+    "tokens",
+    "cost",
+    "workflow"
+  ]
+}

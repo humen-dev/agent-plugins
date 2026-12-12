@@ -81,6 +81,7 @@ update, run `/reload-plugins` (or restart) to load the new version.
 | [`spec-driven`](plugins/spec-driven/) | agent, skill | Spec-driven development workflow: the `spec-creator` behaviour-spec agent (EARS requirements, module interactions, untrusted-input rules; `/spec-driven:specify`), the `planner` implementation-plan agent (contracts, waves, skills, checks; `/spec-driven:plan`), the `implementer` agent run wave by wave on an approved plan (`/spec-driven:implement`) and the read-only `plan-verifier` agent (`/spec-driven:verify`); write scopes are hook-enforced |
 | [`codebase-onboarding`](plugins/codebase-onboarding/) | skill | Onboarding report for an unfamiliar repository: stack, architecture, setup, conventions, CI/CD, deployment |
 | [`research-tools`](plugins/research-tools/) | agent | Read-only researcher agent for repository and web questions: structured report with evidence and explicit gaps |
+| [`workflow-retro`](plugins/workflow-retro/) | skill | Manual retrospective for a finished multi-agent run (`/workflow-retro:workflow-retro`): tokens, cache hit, errors, rework, parallelism and cost per agent from the session journals, a trend ledger, and recommendations applied only after you pick them |
 
 ### Curated
 

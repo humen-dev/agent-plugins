@@ -121,6 +121,21 @@
         "agent",
         "read-only"
       ]
+    },
+    {
+      "name": "workflow-retro",
+      "source": "./plugins/workflow-retro",
+      "description": "Manual retrospective for a finished multi-agent Claude Code run (/workflow-retro:workflow-retro): measures tokens, cache hit, tool errors, rework, parallelism, human wait and cost per agent, nested agents included, from the session journals with a read-only Node script; compares the run with earlier runs of the same kind in a Markdown ledger; and proposes changes to agent definitions, briefs, skills or INSIGHTS.md that are applied only after you pick them.",
+      "category": "productivity",
+      "tags": [
+        "retro",
+        "retrospective",
+        "multi-agent",
+        "subagents",
+        "tokens",
+        "cost",
+        "workflow"
+      ]
     }
   ]
 }
