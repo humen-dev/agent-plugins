@@ -1,0 +1,18 @@
+{
+  "name": "agent-context",
+  "version": "1.0.0",
+  "description": "Manual workflow (/agent-context:init) that generates CLAUDE.md files for any repository — a minimal root file plus one per real module — and scaffolds INSIGHTS.md, docs/ and specs/ next to each; every file is a map of at most 100 lines built only from the code, README and CI, with commands verified by running them, and existing CLAUDE.md or README.md files are never overwritten.",
+  "author": {
+    "name": "humen-dev"
+  },
+  "repository": "https://github.com/humen-dev/agent-plugins",
+  "license": "MIT",
+  "keywords": [
+    "claude-md",
+    "context",
+    "memory",
+    "insights",
+    "onboarding",
+    "documentation"
+  ]
+}
