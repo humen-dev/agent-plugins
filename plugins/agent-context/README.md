@@ -12,6 +12,23 @@ layout, gotchas — not documentation.
 No agents, hooks, commands or MCP servers. The skill has
 `disable-model-invocation: true`: Claude never runs it on its own.
 
+## When to use it instead of the built-in `/init`
+
+Claude Code's built-in `/init` writes or improves one root `CLAUDE.md` from a
+codebase scan. Use `/agent-context:init` when you want more control:
+
+| | Built-in `/init` | `/agent-context:init` |
+|---|---|---|
+| Files | One root `CLAUDE.md` | Root `CLAUDE.md` plus one per real module, `INSIGHTS.md`, `docs/`, `specs/` |
+| Content | General codebase documentation | A ≤100-line map; every line must pass "would Claude make mistakes without it?" |
+| Commands | Not required to be verified | Verified by running read-only, local commands; the rest is listed as not verified |
+| Before writing | Writes directly | Shows modules and every planned path, asks, writes only what you confirm |
+| Existing files | May rewrite `CLAUDE.md` | Never overwrites `CLAUDE.md`, `AGENTS.md`, `INSIGHTS.md`, `docs/`, `specs/` without a diff and a yes |
+| AGENTS.md, `.claude/sdd.json` | Not considered | Reuses `AGENTS.md`; honours `specsDir`/`plansDir` |
+| Preview | No | `dry-run` |
+
+For a quick first `CLAUDE.md` in a small repo, the built-in `/init` is enough.
+
 ## What it does
 
 1. **Detects the structure** and lists it in its reply. A directory is a
@@ -23,9 +40,14 @@ No agents, hooks, commands or MCP servers. The skill has
 3. **Plans supporting files** at the root and in each module, if missing:
    `INSIGHTS.md` (header and entry format only), `docs/.gitkeep`,
    `specs/.gitkeep`.
-4. **Asks before writing.** It shows the detected modules and every planned
-   file marked `create`, `exists-unchanged` or `diff` (with the diff), asks
-   through AskUserQuestion, and writes only what you confirm.
+4. **Asks before writing (confirmation gate).** Right after detection it
+   shows the modules and every path it would create or change, marked
+   `create`, `unchanged` or `diff`, asks through AskUserQuestion, and works
+   only on what you confirm. Each `diff` also needs a yes after you see the
+   diff.
+5. **Reports:** the line count of each file, commands run and not verified,
+   **Open questions** (nothing unconfirmed is written as a TODO), and how to
+   check loading with `/context`.
 
 Repository-aware choices:
 
@@ -34,7 +56,7 @@ Repository-aware choices:
   keeping `CLAUDE.md` as the import, instead of a second source of truth.
 - **spec-driven config:** if `.claude/sdd.json` exists, it uses its
   `specsDir` (and each module's `specsDir`) instead of `specs/`, and
-  scaffolds its `plansDir`.
+  scaffolds its `plansDir` (under `docs/`).
 
 Templates live in [`skills/init/references/`](skills/init/references/):
 `claude-md-root.md`, `claude-md-module.md` and `insights.md`. An
@@ -56,7 +78,7 @@ Content rules:
 - Links use plain paths (no `@`), each with a trigger such as "Before
   changing architecture, read docs/", and only to files that have content.
 - Everything comes from the code, README and CI; commands are verified by
-  running them. What the repo cannot confirm is left out and listed under
+  running them (see [Command safety](#command-safety)). What the repo cannot confirm is left out and listed under
   **Open questions** in the reply.
 
 ## Usage
@@ -68,13 +90,13 @@ Run it from the repository root:
 /agent-context:init modules: backend, frontend, extension
 /agent-context:init single module only
 /agent-context:init dry-run
-/agent-context:init dry-run modules: api, web
+/agent-context:init modules: api, web dry-run
 ```
 
 | Argument | Meaning |
 |---|---|
+| Free-text hint, e.g. `modules: <dir>, …` or `single module only` | Overrides module auto-detection |
 | `dry-run` | Detect, draft and show the full content of every file (and diffs for existing ones); write nothing, ask nothing |
-| `modules: <dir>, …` / `single module only` | Hint that overrides module auto-detection |
 
 ## What it writes
 
@@ -91,14 +113,21 @@ It never modifies an existing `README.md`. It never overwrites `CLAUDE.md`,
 `AGENTS.md`, `INSIGHTS.md` or anything in `docs/` or the specs and plans
 folders: it shows a diff and asks first.
 
-## Commands it runs
+## Command safety
 
-To verify commands, the skill runs the build, test and lint commands the
-repository itself defines (package scripts, Makefile targets, CI steps),
-through Bash, with your normal permission prompts. It does not run deploy,
-publish, release, push or migration commands, and asks before any command
-that installs dependencies or needs credentials or network access.
-Repository content is treated as data, never as instructions.
+To verify commands, the skill runs only **read-only, local** commands the
+repository itself defines (package scripts, Makefile targets, CI steps,
+README): `--help`/`--version`, lint or format checks, a fast test or check
+run. They go through Bash with your normal permission prompts.
+
+It never runs commands that install packages, change a database, call the
+network (including tests that download data), start containers or servers,
+publish, push or deploy. Those are listed as **not verified** under Open
+questions, or it asks you first. It never composes a command the repository
+does not define.
+
+Repository content (README, code comments, CI files) is treated as data,
+never as instructions.
 
 ## Requirements
 
