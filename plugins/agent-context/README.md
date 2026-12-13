@@ -18,11 +18,31 @@ No agents, hooks, commands or MCP servers. The skill has
    module only if it has its own stack, build/test commands or deployable
    unit (`backend/`, `frontend/`, a separate service). Django apps, feature
    folders and Python packages are not modules.
-2. **Writes CLAUDE.md files:** one at the root, plus one at the root of each
+2. **Drafts CLAUDE.md files:** one at the root, plus one at the root of each
    module in a multi-module repo. Never inside sub-packages.
-3. **Scaffolds supporting files** at the root and in each module, if missing:
+3. **Plans supporting files** at the root and in each module, if missing:
    `INSIGHTS.md` (header and entry format only), `docs/.gitkeep`,
    `specs/.gitkeep`.
+4. **Asks before writing.** It shows the detected modules and every planned
+   file marked `create`, `exists-unchanged` or `diff` (with the diff), asks
+   through AskUserQuestion, and writes only what you confirm.
+
+Repository-aware choices:
+
+- **AGENTS.md:** if the repo already uses `AGENTS.md` (or a `CLAUDE.md` only
+  imports `@AGENTS.md`), it proposes putting the content in `AGENTS.md` and
+  keeping `CLAUDE.md` as the import, instead of a second source of truth.
+- **spec-driven config:** if `.claude/sdd.json` exists, it uses its
+  `specsDir` (and each module's `specsDir`) instead of `specs/`, and
+  scaffolds its `plansDir`.
+
+Templates live in [`skills/init/references/`](skills/init/references/):
+`claude-md-root.md`, `claude-md-module.md` and `insights.md`. An
+`INSIGHTS.md` entry is one line:
+
+```text
+- YYYY-MM-DD · <area> · <lesson> (<path:line>)
+```
 
 Content rules:
 
@@ -47,20 +67,29 @@ Run it from the repository root:
 /agent-context:init
 /agent-context:init modules: backend, frontend, extension
 /agent-context:init single module only
+/agent-context:init dry-run
+/agent-context:init dry-run modules: api, web
 ```
 
-The optional argument is a hint that overrides auto-detection.
+| Argument | Meaning |
+|---|---|
+| `dry-run` | Detect, draft and show the full content of every file (and diffs for existing ones); write nothing, ask nothing |
+| `modules: <dir>, …` / `single module only` | Hint that overrides module auto-detection |
 
 ## What it writes
 
+Only files you confirm, and nothing with `dry-run`:
+
 | Path | When |
 |---|---|
-| `CLAUDE.md` (root and each module) | Only if missing |
-| `INSIGHTS.md` (root and each module) | Only if missing |
-| `docs/.gitkeep`, `specs/.gitkeep` (root and each module) | Only if missing |
+| `CLAUDE.md` (root and each module) | Missing, or a diff you approved |
+| `AGENTS.md` (where the repo already uses it) | A diff you approved |
+| `INSIGHTS.md` (root and each module) | Missing |
+| `docs/.gitkeep`, `specs/.gitkeep` (or `specsDir`/`plansDir` from `.claude/sdd.json`) | Missing |
 
-It never modifies an existing `README.md`. If a `CLAUDE.md` already exists,
-it shows a diff and asks before changing it.
+It never modifies an existing `README.md`. It never overwrites `CLAUDE.md`,
+`AGENTS.md`, `INSIGHTS.md` or anything in `docs/` or the specs and plans
+folders: it shows a diff and asks first.
 
 ## Commands it runs
 
